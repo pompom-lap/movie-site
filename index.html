@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 CineZone - মুভি ওয়েবসাইট</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+Bengali:wght@400;600;700&display=swap');
+  :root{--bg:#0a0a0f;--surface:#12121a;--card:#1a1a26;--accent:#e50914;--gold:#f5c518;--text:#e8e8f0;--muted:#888899;--border:#2a2a3a}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans Bengali',sans-serif;min-height:100vh}
+  nav{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--accent);text-decoration:none}
+  .logo span{color:var(--gold)}
+  .nav-links{display:flex;gap:24px;list-style:none}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .search-bar{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:7px 14px;color:var(--text);font-size:13px;width:160px;outline:none}
+  .hero{position:relative;background:linear-gradient(135deg,#0a0a0f 0%,#1a0a1a 50%,#0a0a0f 100%);padding:60px 40px;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 50%,rgba(229,9,20,0.15) 0%,transparent 70%)}
+  .hero-content{position:relative;max-width:600px}
+  .hero-badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:1px;margin-bottom:16px}
+  .hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,6vw,64px);line-height:1.05;margin-bottom:12px}
+  .hero p{color:var(--muted);font-size:15px;line-height:1.7;max-width:440px;margin-bottom:24px}
+  .hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+  .btn-play{background:var(--accent);color:#fff;border:none;padding:12px 28px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:700;font-family:'Noto Sans Bengali',sans-serif;transition:transform .15s,box-shadow .15s}
+  .btn-play:hover{transform:scale(1.03);box-shadow:0 4px 20px rgba(229,9,20,.5)}
+  .btn-info{background:transparent;color:var(--text);border:1px solid var(--border);padding:12px 28px;border-radius:6px;cursor:pointer;font-size:14px;font-family:'Noto Sans Bengali',sans-serif}
+  .rating-badge{display:flex;align-items:center;gap:6px;margin-top:20px;font-size:13px;color:var(--muted)}
+  .star{color:var(--gold);font-size:16px}
+  section{padding:40px 40px 16px}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--text);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+  .movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:0 40px 40px}
+  .movie-card{background:var(--card);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;border:1px solid var(--border)}
+  .movie-card:hover{transform:translateY(-6px);box-shadow:0 12px 32px rgba(0,0,0,.6);border-color:var(--accent)}
+  .movie-thumb{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;overflow:hidden}
+  .thumb-bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--c1),var(--c2))}
+  .thumb-icon{position:relative;z-index:1}
+  .play-overlay{position:absolute;inset:0;z-index:2;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,background .2s}
+  .movie-card:hover .play-overlay{opacity:1;background:rgba(0,0,0,.5)}
+  .play-icon-big{width:48px;height:48px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+  .movie-info{padding:10px 12px 14px}
+  .movie-title{font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .movie-meta{font-size:11px;color:var(--muted);display:flex;gap:8px}
+  .movie-imdb{color:var(--gold);font-weight:700}
+  .modal-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.92);align-items:center;justify-content:center}
+  .modal-overlay.active{display:flex}
+  .modal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:95%;max-width:820px;overflow:hidden;position:relative;max-height:95vh;overflow-y:auto}
+  .modal-close{position:absolute;top:14px;right:16px;z-index:10;background:rgba(0,0,0,.7);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+  .modal-close:hover{background:var(--accent)}
+  .player-wrap{position:relative;background:#000;aspect-ratio:16/9}
+  .fake-video{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:linear-gradient(135deg,#1a1a2e,#16213e);color:var(--muted);font-size:15px;text-align:center;aspect-ratio:16/9}
+  .fake-video .big-play{width:70px;height:70px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;transition:transform .2s}
+  .ad-overlay{display:none;position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.9);align-items:center;justify-content:center;flex-direction:column;gap:16px}
+  .ad-overlay.show{display:flex}
+  .ad-box{background:linear-gradient(135deg,#1a1a2e,#0d0d1a);border:2px solid var(--accent);border-radius:12px;padding:28px 36px;text-align:center;max-width:380px;width:90%}
+  .ad-label{font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:10px;text-transform:uppercase}
+  .ad-content-area{background:var(--card);border-radius:8px;padding:20px;margin:16px 0;border:1px dashed var(--border);min-height:100px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+  .ad-content-area .ad-emoji{font-size:36px}
+  .ad-content-area .ad-text{font-size:15px;font-weight:700}
+  .ad-content-area .ad-sub{font-size:12px;color:var(--muted)}
+  .skip-bar{width:100%;background:var(--border);height:4px;border-radius:2px;overflow:hidden}
+  .skip-fill{height:100%;background:var(--accent);width:0%;transition:width 0.1s linear}
+  .skip-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 20px;border-radius:6px;cursor:pointer;font-size:13px;font-family:'Noto Sans Bengali',sans-serif;transition:all .2s}
+  .skip-btn.ready{border-color:var(--gold);color:var(--gold)}
+  .skip-btn.ready:hover{background:var(--gold);color:#000}
+  .skip-timer{font-size:12px;color:var(--muted)}
+  .next-ad-badge{position:absolute;top:10px;left:10px;z-index:5;background:rgba(0,0,0,.75);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:4px 10px;border-radius:20px;display:none}
+  .next-ad-badge.visible{display:block}
+  .progress-row{display:flex;align-items:center;gap:10px;padding:10px 14px 8px;background:var(--surface)}
+  .progress-track{flex:1;height:4px;background:var(--border);border-radius:2px;cursor:pointer}
+  .progress-fill{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width .5s linear}
+  .time-display{font-size:12px;color:var(--muted);white-space:nowrap}
+  .controls{display:flex;align-items:center;justify-content:space-between;padding:0 14px 12px;background:var(--surface)}
+  .ctrl-left{display:flex;gap:12px;align-items:center}
+  .ctrl-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px;transition:color .2s}
+  .ctrl-btn:hover{color:var(--text)}
+  .vol-slider{-webkit-appearance:none;width:70px;height:3px;background:var(--border);border-radius:2px;cursor:pointer}
+  .vol-slider::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;background:var(--text);border-radius:50%}
+  .quality-btn{background:var(--card);border:1px solid var(--border);color:var(--gold);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer}
+  .movie-details{padding:20px 24px}
+  .movie-details h2{font-family:'Bebas Neue',sans-serif;font-size:26px;margin-bottom:6px}
+  .detail-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-bottom:12px}
+  .detail-meta span{background:var(--card);border:1px solid var(--border);padding:3px 8px;border-radius:20px}
+  .detail-meta .imdb-chip{color:var(--gold);border-color:var(--gold)}
+  .movie-desc{font-size:13px;color:var(--muted);line-height:1.8}
+  .page-ad-banner{margin:0 40px 32px;background:var(--card);border:1px dashed var(--border);border-radius:10px;padding:20px;text-align:center;color:var(--muted);font-size:13px}
+  .page-ad-banner strong{display:block;color:var(--accent);font-size:11px;letter-spacing:1px;margin-bottom:6px}
+  footer{border-top:1px solid var(--border);padding:30px 40px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  footer a{color:var(--muted);text-decoration:none}
+  @media(max-width:600px){section,.movie-grid,footer{padding-left:16px;padding-right:16px}nav{padding:0 16px}.nav-links{display:none}.hero{padding:40px 16px}.page-ad-banner{margin:0 16px 24px}.movie-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#" class="logo">CINE<span>ZONE</span></a>
+  <ul class="nav-links">
+    <li><a href="#">হোম</a></li>
+    <li><a href="#">মুভি</a></li>
+    <li><a href="#">সিরিজ</a></li>
+    <li><a href="#">নতুন</a></li>
+  </ul>
+  <input class="search-bar" type="text" placeholder="🔍 মুভি খুঁজুন...">
+</nav>
+<div class="hero">
+  <div class="hero-content">
+    <span class="hero-badge">▶ এখন স্ট্রিমিং</span>
+    <h1>Oppenheimer</h1>
+    <p>পরমাণু বোমার জনক জে. রবার্ট ওপেনহাইমারের জীবনের উপর নির্মিত মহাকাব্যিক থ্রিলার।</p>
+    <div class="hero-btns">
+      <button class="btn-play" onclick="openModal('Oppenheimer','2023','৩ঘ ১মি','⭐ 8.9','একটি অসাধারণ মাস্টারপিস।')">▶ এখনই দেখুন</button>
+      <button class="btn-info">ℹ তথ্য দেখুন</button>
+    </div>
+    <div class="rating-badge"><span class="star">★</span> 8.9/10 | IMDb | 2023</div>
+  </div>
+</div>
+<div class="page-ad-banner"><strong>ADVERTISEMENT</strong>আপনার বিজ্ঞাপন এখানে — 728×90</div>
+<section><div class="section-title">🔥 ট্রেন্ডিং মুভি</div></section>
+<div class="movie-grid" id="movieGrid"></div>
+<section><div class="section-title">🎭 জনপ্রিয় সিরিজ</div></section>
+<div class="movie-grid" id="seriesGrid"></div>
+<div class="page-ad-banner"><strong>ADVERTISEMENT</strong>আপনার বিজ্ঞাপন এখানে — 300×250</div>
+<footer>
+  <div>© 2024 CineZone | সকল স্বত্ব সংরক্ষিত</div>
+  <div style="display:flex;gap:16px;"><a href="#">গোপনীয়তা নীতি</a><a href="#">যোগাযোগ</a><a href="#">DMCA</a></div>
+</footer>
+<div class="modal-overlay" id="videoModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="player-wrap" id="playerWrap">
+      <div class="fake-video" id="fakeScreen">
+        <div class="big-play" onclick="startVideo()">▶</div>
+        <div id="fakeTitle" style="font-size:18px;font-weight:700;color:#e8e8f0;"></div>
+        <div style="font-size:13px;">ক্লিক করে ভিডিও শুরু করুন</div>
+      </div>
+      <div class="ad-overlay" id="adOverlay">
+        <div class="ad-box">
+          <div class="ad-label">বিজ্ঞাপন</div>
+          <div class="ad-content-area">
+            <div class="ad-emoji" id="adEmoji">🛒</div>
+            <div class="ad-text" id="adText">আজই অর্ডার করুন!</div>
+            <div class="ad-sub" id="adSub">সেরা অফার মিস করবেন না</div>
+          </div>
+          <div class="skip-bar"><div class="skip-fill" id="skipFill"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+            <div class="skip-timer" id="skipTimer">৫ সেকেন্ড পর স্কিপ করুন</div>
+            <button class="skip-btn" id="skipBtn" onclick="skipAd()">স্কিপ করুন ›</button>
+          </div>
+        </div>
+      </div>
+      <div class="next-ad-badge" id="nextAdBadge">পরবর্তী বিজ্ঞাপন: <span id="nextAdCount">10</span>s</div>
+    </div>
+    <div class="progress-row">
+      <span class="time-display" id="currentTime">0:00</span>
+      <div class="progress-track" onclick="seekTo(event)"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="time-display" id="totalTime">2:18:00</span>
+    </div>
+    <div class="controls">
+      <div class="ctrl-left">
+        <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸</button>
+        <button class="ctrl-btn" onclick="skip(-10)">⏮</button>
+        <button class="ctrl-btn" onclick="skip(10)">⏭</button>
+        <input class="vol-slider" type="range" min="0" max="100" value="80">
+        <span style="font-size:12px;color:var(--muted);" id="volLabel">🔊 80%</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="quality-btn">HD</span>
+        <button class="ctrl-btn">⛶</button>
+      </div>
+    </div>
+    <div class="movie-details">
+      <h2 id="modalTitle">—</h2>
+      <div class="detail-meta">
+        <span id="modalYear">2024</span>
+        <span id="modalDuration">2h 18m</span>
+        <span class="imdb-chip" id="modalRating">⭐ 8.5</span>
+        <span>HD</span><span>বাংলা সাবটাইটেল</span>
+      </div>
+      <p class="movie-desc" id="modalDesc">—</p>
+    </div>
+  </div>
+</div>
+<script>
+const movies=[{title:"Inception",year:"2010",dur:"2h 28m",rating:"⭐ 8.8",color:["#1a1a4a","#0a0a2e"],emoji:"🌀",desc:"স্বপ্নের মধ্যে স্বপ্ন — বাস্তবতার সীমানা ভেঙে দেওয়া থ্রিলার।"},{title:"The Dark Knight",year:"2008",dur:"2h 32m",rating:"⭐ 9.0",color:["#1a1000","#0d0800"],emoji:"🦇",desc:"ব্যাটম্যান বনাম জোকার — গথাম সিটির মহাযুদ্ধ।"},{title:"Interstellar",year:"2014",dur:"2h 49m",rating:"⭐ 8.7",color:["#001a2a","#000d1a"],emoji:"🚀",desc:"মহাবিশ্বের গভীরে মানবজাতির বেঁচে থাকার সংগ্রাম।"},{title:"Avengers: Endgame",year:"2019",dur:"3h 1m",rating:"⭐ 8.4",color:["#2a0a1a","#1a0010"],emoji:"⚡",desc:"মার্ভেল মহাবিশ্বের সবচেয়ে বড় লড়াই।"},{title:"Parasite",year:"2019",dur:"2h 12m",rating:"⭐ 8.5",color:["#0a1a0a","#051005"],emoji:"🏡",desc:"অস্কারজয়ী কোরিয়ান মাস্টারপিস।"},{title:"Joker",year:"2019",dur:"2h 2m",rating:"⭐ 8.4",color:["#1a0a00","#0d0500"],emoji:"🃏",desc:"একজন ব্যর্থ কমেডিয়ানের ভিলেনে পরিণত হওয়ার গল্প।"},{title:"Dune",year:"2021",dur:"2h 35m",rating:"⭐ 8.0",color:["#1a1400","#0d0a00"],emoji:"🏜️",desc:"মরু গ্রহে মহাগাথা।"},{title:"Spider-Man: NWH",year:"2021",dur:"2h 28m",rating:"⭐ 8.2",color:["#1a001a","#0d000d"],emoji:"🕷️",desc:"তিন স্পাইডার-ম্যানের মহামিলন।"}];
+const series=[{title:"Breaking Bad",year:"2008",dur:"5 সিজন",rating:"⭐ 9.5",color:["#001a00","#000d00"],emoji:"⚗️",desc:"টেলিভিশন ইতিহাসের সেরা সিরিজ।"},{title:"Squid Game",year:"2021",dur:"2 সিজন",rating:"⭐ 8.0",color:["#1a0005","#0d0002"],emoji:"🎮",desc:"বেঁচে থাকার জন্য মরণ-খেলা।"},{title:"Money Heist",year:"2017",dur:"৫ সিজন",rating:"⭐ 8.3",color:["#1a0a00","#0d0500"],emoji:"💰",desc:"স্প্যানিশ টাকশাল লুটের দুঃসাহসিক পরিকল্পনা।"},{title:"Stranger Things",year:"2016",dur:"৪ সিজন",rating:"⭐ 8.7",color:["#00001a","#00000d"],emoji:"🔦",desc:"আপসাইড ডাউনের রোমাঞ্চকর যাত্রা।"}];
+const ads=[{emoji:"🛒",text:"বিশেষ ছাড়! ৫০% অফ",sub:"আজই অর্ডার করুন"},{emoji:"📱",text:"নতুন অ্যাপ ডাউনলোড করুন",sub:"১ কোটিরও বেশি ডাউনলোড"},{emoji:"🎓",text:"অনলাইন কোর্স করুন",sub:"ঘরে বসেই ক্যারিয়ার গড়ুন"},{emoji:"✈️",text:"সেরা ট্যুর প্যাকেজ",sub:"স্বপ্নের ভ্রমণ পরিকল্পনা করুন"}];
+function buildGrid(data,id){const g=document.getElementById(id);data.forEach(m=>{g.innerHTML+=`<div class="movie-card" onclick="openModal('${m.title}','${m.year}','${m.dur}','${m.rating}','${m.desc}')"><div class="movie-thumb" style="--c1:${m.color[0]};--c2:${m.color[1]}"><div class="thumb-bg"></div><span class="thumb-icon">${m.emoji}</span><div class="play-overlay"><div class="play-icon-big">▶</div></div></div><div class="movie-info"><div class="movie-title">${m.title}</div><div class="movie-meta"><span>${m.year}</span><span class="movie-imdb">${m.rating}</span></div></div></div>`})}
+buildGrid(movies,'movieGrid');buildGrid(series,'seriesGrid');
+let playing=false,adActive=false,canSkip=false,videoTime=0,totalTime=8280,nextAdIn=10,skipCountdown=5;
+let videoInterval,adInterval,nextAdInterval;
+function openModal(title,year,dur,rating,desc){document.getElementById('modalTitle').textContent=title;document.getElementById('fakeTitle').textContent=title;document.getElementById('modalYear').textContent=year;document.getElementById('modalDuration').textContent=dur;document.getElementById('modalRating').textContent=rating;document.getElementById('modalDesc').textContent=desc;document.getElementById('videoModal').classList.add('active');document.getElementById('fakeScreen').style.display='flex';document.getElementById('playBtn').textContent='▶';playing=false;videoTime=0;clearAll();updateProgress()}
+function closeModal(){document.getElementById('videoModal').classList.remove('active');clearAll()}
+function clearAll(){clearInterval(videoInterval);clearInterval(adInterval);clearInterval(nextAdInterval);document.getElementById('adOverlay').classList.remove('show');document.getElementById('nextAdBadge').classList.remove('visible')}
+function startVideo(){document.getElementById('fakeScreen').style.display='none';playing=true;document.getElementById('playBtn').textContent='⏸';startVideoTick();startNextAdCountdown()}
+function startVideoTick(){clearInterval(videoInterval);videoInterval=setInterval(()=>{if(!playing||adActive)return;videoTime++;updateProgress()},1000)}
+function startNextAdCountdown(){nextAdIn=10;document.getElementById('nextAdCount').textContent=nextAdIn;document.getElementById('nextAdBadge').classList.add('visible');clearInterval(nextAdInterval);nextAdInterval=setInterval(()=>{if(!playing||adActive)return;nextAdIn--;document.getElementById('nextAdCount').textContent=nextAdIn;if(nextAdIn<=0){clearInterval(nextAdInterval);document.getElementById('nextAdBadge').classList.remove('visible');showAd()}},1000)}
+function showAd(){adActive=true;const a=ads[Math.floor(Math.random()*ads.length)];document.getElementById('adEmoji').textContent=a.emoji;document.getElementById('adText').textContent=a.text;document.getElementById('adSub').textContent=a.sub;document.getElementById('adOverlay').classList.add('show');document.getElementById('skipFill').style.width='0%';document.getElementById('skipBtn').className='skip-btn';canSkip=false;skipCountdown=5;document.getElementById('skipTimer').textContent=`${skipCountdown} সেকেন্ড পর স্কিপ করুন`;clearInterval(adInterval);adInterval=setInterval(()=>{skipCountdown--;const pct=((5-skipCountdown)/5)*100;document.getElementById('skipFill').style.width=pct+'%';if(skipCountdown<=0){clearInterval(adInterval);canSkip=true;document.getElementById('skipBtn').className='skip-btn ready';document.getElementById('skipTimer').textContent='এখন স্কিপ করুন!';setTimeout(skipAd,3000)}else{document.getElementById('skipTimer').textContent=`${skipCountdown} সেকেন্ড পর স্কিপ করুন`}},1000)}
+function skipAd(){if(!canSkip)return;clearInterval(adInterval);document.getElementById('adOverlay').classList.remove('show');adActive=false;startNextAdCountdown()}
+function togglePlay(){if(document.getElementById('fakeScreen').style.display!=='none'){startVideo();return}playing=!playing;document.getElementById('playBtn').textContent=playing?'⏸':'▶';if(playing){startVideoTick();startNextAdCountdown()}}
+function skip(sec){videoTime=Math.max(0,Math.min(totalTime,videoTime+sec));updateProgress()}
+function seekTo(e){const rect=e.currentTarget.getBoundingClientRect();videoTime=Math.floor(((e.clientX-rect.left)/rect.width)*totalTime);updateProgress()}
+function updateProgress(){const pct=(videoTime/totalTime)*100;document.getElementById('progressFill').style.width=pct+'%';document.getElementById('currentTime').textContent=fmtTime(videoTime);document.getElementById('totalTime').textContent=fmtTime(totalTime)}
+function fmtTime(s){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;return h?`${h}:${pad(m)}:${pad(ss)}`:`${m}:${pad(ss)}`}
+function pad(n){return n<10?'0'+n:n}
+document.querySelector('.vol-slider').addEventListener('input',function(){document.getElementById('volLabel').textContent=`🔊 ${this.value}%`});
+document.getElementById('videoModal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
