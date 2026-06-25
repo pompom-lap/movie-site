@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
@@ -121,30 +121,20 @@ footer a{color:var(--muted);text-decoration:none}
   <div style="display:flex;gap:16px;"><a href="#">গোপনীয়তা নীতি</a><a href="#">যোগাযোগ</a><a href="#">DMCA</a></div>
 </footer>
 
-<!-- VIDEO MODAL -->
 <div class="modal-overlay" id="videoModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal()">✕</button>
     <div class="player-wrap" id="playerWrap">
-
-      <!-- YouTube Video -->
       <div class="video-container" id="videoContainer">
-        <iframe id="youtubeFrame"
-          src=""
-          frameborder="0"
-          allowfullscreen
-          allow="autoplay; encrypted-media">
-        </iframe>
+        <iframe id="youtubeFrame" src="" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>
       </div>
-
-      <!-- AD OVERLAY -->
       <div class="ad-overlay" id="adOverlay">
         <div class="ad-box">
-          <div class="ad-label">বিজ্ঞাপন</div>
+          <div class="ad-label">বিজ্ঞাপন চলছে</div>
           <div class="ad-content-area">
-            <div class="ad-emoji" id="adEmoji">🛒</div>
-            <div class="ad-text" id="adText">আজই অর্ডার করুন!</div>
-            <div class="ad-sub" id="adSub">সেরা অফার মিস করবেন না</div>
+            <div class="ad-emoji">📢</div>
+            <div class="ad-text">বিজ্ঞাপন লোড হচ্ছে...</div>
+            <div class="ad-sub">নতুন উইন্ডোতে খুলেছে</div>
           </div>
           <div class="skip-bar"><div class="skip-fill" id="skipFill"></div></div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
@@ -153,10 +143,8 @@ footer a{color:var(--muted);text-decoration:none}
           </div>
         </div>
       </div>
-
-      <div class="next-ad-badge" id="nextAdBadge">পরবর্তী বিজ্ঞাপন: <span id="nextAdCount">10</span>s</div>
+      <div class="next-ad-badge" id="nextAdBadge">পরবর্তী বিজ্ঞাপন: <span id="nextAdCount">60</span>s</div>
     </div>
-
     <div class="movie-details">
       <h2 id="modalTitle">—</h2>
       <div class="detail-meta">
@@ -172,6 +160,9 @@ footer a{color:var(--muted);text-decoration:none}
 </div>
 
 <script>
+// ✅ শুধু আপনার Adsterra লিংক
+const AD_URL="https://www.effectivecpmnetwork.com/v0unvunqj?key=31664687da4f4c077fe94a7608fb9b57";
+
 const movies=[
   {title:"Inception",year:"2010",dur:"2h 28m",rating:"⭐ 8.8",color:["#1a1a4a","#0a0a2e"],emoji:"🌀",desc:"স্বপ্নের মধ্যে স্বপ্ন — বাস্তবতার সীমানা ভেঙে দেওয়া থ্রিলার।",vid:"YoHD9XEInc0"},
   {title:"The Dark Knight",year:"2008",dur:"2h 32m",rating:"⭐ 9.0",color:["#1a1000","#0d0800"],emoji:"🦇",desc:"ব্যাটম্যান বনাম জোকার — গথাম সিটির মহাযুদ্ধ।",vid:"EXeTwQWrcwY"},
@@ -190,13 +181,6 @@ const series=[
   {title:"Stranger Things",year:"2016",dur:"৪ সিজন",rating:"⭐ 8.7",color:["#00001a","#00000d"],emoji:"🔦",desc:"আপসাইড ডাউনের রোমাঞ্চকর যাত্রা।",vid:"b9EkMc79ZSU"},
 ];
 
-const ads=[
-  {emoji:"🛒",text:"বিশেষ ছাড়! ৫০% অফ",sub:"আজই অর্ডার করুন"},
-  {emoji:"📱",text:"নতুন অ্যাপ ডাউনলোড করুন",sub:"১ কোটিরও বেশি ডাউনলোড"},
-  {emoji:"🎓",text:"অনলাইন কোর্স করুন",sub:"ঘরে বসেই ক্যারিয়ার গড়ুন"},
-  {emoji:"✈️",text:"সেরা ট্যুর প্যাকেজ",sub:"স্বপ্নের ভ্রমণ পরিকল্পনা করুন"},
-];
-
 function buildGrid(data,id){
   const g=document.getElementById(id);
   data.forEach(m=>{
@@ -212,7 +196,7 @@ function buildGrid(data,id){
 buildGrid(movies,'movieGrid');
 buildGrid(series,'seriesGrid');
 
-let adActive=false,canSkip=false,skipCountdown=5,nextAdIn=10;
+let adActive=false,canSkip=false,skipCountdown=5,nextAdIn=60;
 let adInterval,nextAdInterval;
 
 function openModal(title,year,dur,rating,desc,vid){
@@ -221,8 +205,7 @@ function openModal(title,year,dur,rating,desc,vid){
   document.getElementById('modalDuration').textContent=dur;
   document.getElementById('modalRating').textContent=rating;
   document.getElementById('modalDesc').textContent=desc;
-  document.getElementById('youtubeFrame').src=
-    'https://www.youtube.com/embed/'+vid+'?autoplay=1&rel=0';
+  document.getElementById('youtubeFrame').src='https://www.youtube.com/embed/'+vid+'?autoplay=1&rel=0';
   document.getElementById('videoModal').classList.add('active');
   document.getElementById('adOverlay').classList.remove('show');
   clearAll();
@@ -244,7 +227,7 @@ function clearAll(){
 }
 
 function startNextAdCountdown(){
-  nextAdIn=10;
+  nextAdIn=60;
   document.getElementById('nextAdCount').textContent=nextAdIn;
   document.getElementById('nextAdBadge').classList.add('visible');
   clearInterval(nextAdInterval);
@@ -262,14 +245,13 @@ function startNextAdCountdown(){
 
 function showAd(){
   adActive=true;
-  const a=ads[Math.floor(Math.random()*ads.length)];
-  document.getElementById('adEmoji').textContent=a.emoji;
-  document.getElementById('adText').textContent=a.text;
-  document.getElementById('adSub').textContent=a.sub;
+  // ✅ শুধু আপনার Adsterra লিংক খুলবে
+  window.open(AD_URL,'_blank');
   document.getElementById('adOverlay').classList.add('show');
   document.getElementById('skipFill').style.width='0%';
   document.getElementById('skipBtn').className='skip-btn';
-  canSkip=false; skipCountdown=5;
+  canSkip=false;
+  skipCountdown=5;
   document.getElementById('skipTimer').textContent=`${skipCountdown} সেকেন্ড পর স্কিপ করুন`;
   clearInterval(adInterval);
   adInterval=setInterval(()=>{
@@ -302,4 +284,4 @@ document.getElementById('videoModal').addEventListener('click',function(e){
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 </script>
 </body>
-</html>
+</html>         
